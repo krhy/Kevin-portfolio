@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" href="/pickleball/icon-64.png" />
+<link rel="apple-touch-icon" href="/pickleball/icon-180.png" />
 <title>Pickleball Committee Fund</title>
 <!-- SheetJS for .xlsx export -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -238,7 +240,7 @@
   .link-suggest button { background: var(--teal); color: #fff; border: none; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
   .needs-update-banner {
     font-size: 13px; font-weight: 600; color: var(--brown-deep);
-    background: rgba(201,138,45,0.12); border: 1px dashed var(--brown);
+    background: rgba(253,211,0,0.12); border: 1px dashed var(--teal);
     border-radius: 8px; padding: 6px 10px; margin-top: 2px;
   }
 
@@ -299,15 +301,15 @@
     transition: transform 0.15s, opacity 0.2s;
   }
   .status-badge:hover { transform: scale(1.06); opacity: 0.88; }
-  .status-done {
-    background: rgba(79, 114, 89, 0.15);
-    color: #37503F;
-    border: 1px solid rgba(79, 114, 89, 0.3);
+  .status-done, .status-paid {
+    background: rgba(250, 5, 92, 0.10);
+    color: #C70047;
+    border: 1px solid rgba(250, 5, 92, 0.35);
   }
   .status-pending {
     background: rgba(201, 138, 45, 0.15);
-    color: #8C5A28;
-    border: 1px solid rgba(201, 138, 45, 0.3);
+    color: #8A5A10;
+    border: 1px solid rgba(201, 138, 45, 0.35);
   }
   .status-cancelled {
     background: rgba(196, 68, 42, 0.12);
@@ -391,20 +393,62 @@
   @media (max-width: 640px) {
     input, select, textarea { font-size: 16px !important; }
   }
+
+  /* ===== HIMIKOL SG logo colours: black, hot pink, yellow, white. Colours only: fonts unchanged. ===== */
+  :root {
+    --paper: #FAF8F9;
+    --surface-solid: #FFFFFF;
+    --border: rgba(17,17,17,0.10);
+    --border-strong: rgba(17,17,17,0.22);
+    --teal: #FA055C;            /* main accent: logo pink */
+    --teal-deep: #C70047;
+    --teal-wash: rgba(250,5,92,0.06);
+    --brown: #111111;
+    --brown-deep: #000000;
+    --brown-wash: rgba(253,211,0,0.10);
+    --rust: #FA055C;
+    --ink: #141414;
+    --muted: #64606A;
+    --muted-2: #ADA8B0;
+    --header-1: #000000;
+    --header-2: #141414;
+    --amber-on-teal: #FDD300;   /* logo yellow: balance, chart, live dot */
+    --coral-on-teal: #FF5C93;
+  }
+  .header {
+    background:
+      linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px) 0 0 / 22px 22px,
+      radial-gradient(380px 220px at 95% -10%, rgba(250,5,92,0.35), transparent 70%),
+      radial-gradient(300px 200px at -5% 110%, rgba(253,211,0,0.12), transparent 70%),
+      linear-gradient(160deg, var(--header-1), var(--header-2));
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35), inset 0 -3px 0 #FA055C;
+  }
+  .brand { align-items: center; }
+  .brand-logo { height: 46px; width: auto; display: block; margin: -4px 4px -4px -4px; mix-blend-mode: lighten; }
+  .balance { text-shadow: 0 0 22px rgba(253,211,0,0.40); }
+  .balance.negative { text-shadow: 0 0 22px rgba(255,92,147,0.45); }
+  .auth-btn.unlocked { background: rgba(253,211,0,0.14); }
+  .summary-card, .log-card { border-top: 2px solid #FA055C; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.05); }
+  .action-btn { background: #111; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+  .action-btn:hover { background: #FA055C; }
+  .fab-primary { background: #111; color: #fff; box-shadow: 0 0 0 2px #FA055C; }
+  @keyframes fabGlow { 0%,100% { box-shadow: 0 0 0 2px #FA055C, 0 4px 16px rgba(250,5,92,0.30); } 50% { box-shadow: 0 0 0 2px #FA055C, 0 4px 26px rgba(250,5,92,0.55); } }
+  @keyframes pulseDot { 0%,100% { box-shadow: 0 0 0 0 rgba(253,211,0,0.6); } 50% { box-shadow: 0 0 0 6px rgba(253,211,0,0); } }
+  .overlay { background: rgba(0,0,0,0.5); }
+  .sheet-title { color: #111; }
+  .tour-bubble, .tour-arrow { background: #111; }
+  .tour-bubble { box-shadow: 0 10px 28px rgba(0,0,0,0.35), 0 0 0 1px rgba(250,5,92,0.7); }
+  .tour-actions .tour-go { background: #FDD300; color: #111; }
+  .status-done, .status-paid { background: rgba(250,5,92,0.10); color: #C70047; border-color: rgba(250,5,92,0.35); }
+  .date-pill:hover { background: rgba(250,5,92,0.10); }
 </style>
 </head>
 <body>
 
 <div class="header">
   <div class="brand">
-    <svg class="brand-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
-      <ellipse cx="12" cy="9" rx="7" ry="8" fill="#E7B26B" />
-      <circle cx="9.5" cy="6.5" r="0.9" fill="#223228" /><circle cx="12.5" cy="5.5" r="0.9" fill="#223228" />
-      <circle cx="15" cy="7" r="0.9" fill="#223228" /><circle cx="9" cy="9.5" r="0.9" fill="#223228" />
-      <circle cx="12" cy="9" r="0.9" fill="#223228" /><circle cx="15" cy="9.5" r="0.9" fill="#223228" />
-      <circle cx="10" cy="12" r="0.9" fill="#223228" /><circle cx="13" cy="12" r="0.9" fill="#223228" />
-      <rect x="10.7" y="16" width="2.6" height="7" rx="1.3" fill="#E7B26B" />
-    </svg>
+    <img class="brand-logo" src="/pickleball/himikol-logo.jpg" alt="HIMIKOL SG" width="69" height="46">
     <span class="brand-text">Committee Fund</span>
     <div class="live-dot"></div><span class="live-label">LIVE</span>
   </div>
@@ -1644,7 +1688,7 @@ async function saveData() {
 function showStatus(text, isError) {
   const el = document.getElementById('statusBanner');
   el.textContent = text;
-  el.style.color = isError ? '#FF9A80' : '#E7B26B';
+  el.style.color = isError ? '#FF5C93' : '#FDD300';
   el.style.opacity = '1';
 }
 function hideStatus() {
@@ -1745,7 +1789,7 @@ function renderSparkline() {
   const linePath = coords.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
   const areaPath = linePath + ` L${coords[coords.length - 1][0].toFixed(1)},${h} L${coords[0][0].toFixed(1)},${h} Z`;
   const trendPositive = points[points.length - 1] >= points[0];
-  const stroke = trendPositive ? '#E7B26B' : '#FF9A80';
+  const stroke = trendPositive ? '#FDD300' : '#FF5C93';
 
   wrap.innerHTML = `
     <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
@@ -2549,7 +2593,7 @@ function renderSummaryAndLogs(s) {
     <div class="summary-card">
       <div class="summary-row"><div class="summary-label">Accumulated funds</div><div class="summary-value">${fmt(s.accumulated)}</div></div>
       <div class="summary-row"><div class="summary-label">Expenses (aside from bookings)</div><div class="summary-value">${fmt(s.expensesTotal)}</div></div>
-      <div class="summary-row total"><div class="summary-label">Remaining funds</div><div class="summary-value" style="color:${s.remaining < 0 ? '#C4442A' : '#37503F'}">${fmt(s.remaining)}</div></div>
+      <div class="summary-row total"><div class="summary-label">Remaining funds</div><div class="summary-value" style="color:${s.remaining < 0 ? '#FA055C' : '#111111'}">${fmt(s.remaining)}</div></div>
     </div>
 
     <div class="action-buttons">
