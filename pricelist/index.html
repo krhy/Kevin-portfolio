@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Dayne's Store · Price List</title>
+<meta name="description" content="Dayne's Store price list." />
+<meta name="theme-color" content="#0C080B" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230C080B'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-style='italic' font-size='38' fill='%23FF5FA8' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E" />
+<script>try { if (localStorage.getItem('pl_theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Parisienne&family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap');
+  /* Light (default): soft pink-white page under a translucent black header. */
+  :root {
+    color-scheme: light;
+    --bg: #FFF5F9; --pink: #E91E7A; --pink-2: #FF5FA8; --pink-deep: #B3125D;
+    --ink: #1C1418; --muted: #6F5E67; --dim: #9C8A93;
+    --surface: #FFFFFF; --surface-line: rgba(233,30,122,0.14); --card-top: rgba(233,30,122,0.55);
+    --field-bg: #FFFFFF; --field-line: rgba(28,20,24,0.14);
+    --sheet-bg: #FFFFFF; --sheet-line: rgba(233,30,122,0.18); --overlay: rgba(20,10,16,0.45);
+    --nophoto: #FBEAF2; --photo-bg: #FBEFF5; --price: #1C1418; --glow: rgba(233,30,122,0);
+    --section-line: rgba(233,30,122,0.3); --ghost: #F6EDF1; --shadow: 0 6px 22px rgba(120,20,70,0.08);
+    --header-bg: rgba(12,8,11,0.86); --header-ink: #FFF; --header-muted: rgba(255,255,255,0.62);
+    --header-field: rgba(255,255,255,0.10); --header-line: rgba(255,255,255,0.14);
+    --page-glow: radial-gradient(520px 340px at 100% 0%, rgba(255,95,168,0.20), transparent 70%), radial-gradient(480px 380px at -10% 60%, rgba(255,160,200,0.16), transparent 70%);
+    --grid: rgba(233,30,122,0.045);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #060507; --pink: #FF2E93; --pink-2: #FF6AD5; --pink-deep: #C2186F;
+    --ink: #F7F1F5; --muted: #B3A3AD; --dim: #776A72;
+    --surface: rgba(255,255,255,0.05); --surface-line: rgba(255,255,255,0.09); --card-top: rgba(255,46,147,0.75);
+    --field-bg: rgba(255,255,255,0.05); --field-line: rgba(255,255,255,0.10);
+    --sheet-bg: #121016; --sheet-line: rgba(255,46,147,0.25); --overlay: rgba(0,0,0,0.65);
+    --nophoto: #120E13; --photo-bg: #0E0C10; --price: #FFFFFF; --glow: rgba(255,46,147,0.45);
+    --section-line: rgba(255,46,147,0.3); --ghost: rgba(255,255,255,0.08); --shadow: none;
+    --header-bg: rgba(255,255,255,0.03); --header-ink: #FFF; --header-muted: rgba(255,255,255,0.6);
+    --header-field: rgba(255,255,255,0.06); --header-line: rgba(255,255,255,0.10);
+    --page-glow: radial-gradient(600px 380px at 100% -5%, rgba(255,46,147,0.22), transparent 70%), radial-gradient(520px 420px at -10% 35%, rgba(255,106,213,0.10), transparent 70%);
+    --grid: rgba(255,255,255,0.025);
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; font-family: 'Nunito', sans-serif; color: var(--ink); min-height: 100vh;
+    background: var(--page-glow), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px, var(--bg);
+    background-attachment: fixed;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, textarea, select { font-family: inherit; font-size: 16px; }
+  :focus-visible { outline: 2px solid var(--pink-2); outline-offset: 2px; }
+
+  /* Header: translucent black panel */
+  .header { margin: 0 auto; max-width: 1140px; padding: calc(18px + env(safe-area-inset-top, 0px)) max(5vw,16px) 16px; background: var(--header-bg); color: var(--header-ink); border-radius: 0 0 26px 26px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 12px 34px rgba(20,8,14,0.22), inset 0 -1px 0 rgba(255,95,168,0.45); }
+  :root[data-theme="dark"] .header { box-shadow: inset 0 -1px 0 rgba(255,46,147,0.35); }
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(145deg, #2A1420, #0C080B); border: 1px solid rgba(255,95,168,0.45); box-shadow: 0 0 20px rgba(255,46,147,0.35); font-family: 'Parisienne', cursive; font-size: 30px; color: #FF6AB0; line-height: 1; padding-top: 4px; }
+  .store { font-family: 'Parisienne', cursive; font-weight: 400; font-size: clamp(32px, 9vw, 46px); margin: 0; line-height: 1; color: #fff; text-shadow: 0 0 22px rgba(255,95,168,0.55); }
+  .store em { font-style: normal; color: #FF7DB8; }
+  .tagline { font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #FF8EC3; margin-top: 4px; }
+  .tagline span { color: var(--header-muted); }
+  .head-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .lock-btn, .theme-btn { background: var(--header-field); color: var(--header-ink); border: 1px solid var(--header-line); border-radius: 999px; padding: 8px 13px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .theme-btn { width: 38px; padding: 8px 0; text-align: center; }
+  .lock-btn.on { border-color: var(--pink-2); background: rgba(255,46,147,0.22); box-shadow: 0 0 16px rgba(255,46,147,0.35); }
+
+  .tools { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .search { flex: 1 1 220px; position: relative; }
+  .search input { width: 100%; border: 1px solid var(--header-line); background: var(--header-field); color: var(--header-ink); border-radius: 999px; padding: 11px 14px 11px 40px; }
+  .search input::placeholder { color: var(--header-muted); }
+  .search svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); z-index: 1; pointer-events: none; }
+  .tools select { border: 1px solid var(--header-line); background: var(--header-field); color: var(--header-ink); border-radius: 999px; padding: 11px 12px; }
+  .tools select option { color: #111; }
+  .chips { margin-top: 12px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .chips:empty { display: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; border: 1px solid var(--header-line); background: var(--header-field); color: rgba(255,255,255,0.8); border-radius: 999px; padding: 7px 14px; font-family: 'Quicksand', sans-serif; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+  .chip b { font-weight: 700; color: rgba(255,255,255,0.45); margin-left: 5px; }
+  .chip.on { background: linear-gradient(135deg, #FF4FA0, var(--pink-deep)); border-color: transparent; color: #fff; box-shadow: 0 0 18px rgba(255,46,147,0.45); }
+  .chip.on b { color: rgba(255,255,255,0.8); }
+
+  /* List */
+  main { max-width: 1140px; margin: 0 auto; padding: 4px max(5vw,16px) 120px; }
+  .status { font-size: 13px; color: var(--muted); margin: 6px 2px 10px; }
+  .section-title { display: flex; align-items: center; gap: 10px; margin: 24px 2px 12px; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 17px; }
+  #grid > .section-title:first-child { margin-top: 18px; }
+  .section-title::before { content: "♡"; color: var(--pink); font-size: 15px; }
+  .section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--section-line), transparent); }
+  .section-title small { color: var(--dim); font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 12px; }
+  #grid > .grid:first-child { margin-top: 16px; }
+  .card { position: relative; background: var(--surface); border: 1px solid var(--surface-line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: box-shadow .2s, transform .2s; }
+  .card::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--card-top), transparent); z-index: 1; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(233,30,122,0.16); }
+  .photo { position: relative; aspect-ratio: 1; background: var(--photo-bg); border: 0; padding: 0; display: block; width: 100%; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo .count { position: absolute; right: 8px; bottom: 8px; background: rgba(12,8,11,0.72); color: #fff; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 9px; }
+  .nophoto { display: grid; place-items: center; height: 100%; color: var(--dim); font-family: 'Parisienne', cursive; font-size: 22px; background: var(--nophoto); }
+  .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .cat { font-family: 'Quicksand', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pink); font-weight: 700; }
+  .name { font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 15.5px; line-height: 1.3; overflow-wrap: anywhere; }
+  .desc { font-size: 13.5px; color: var(--muted); line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+  .price-row { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .price { font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: clamp(17px, 4.6vw, 21px); color: var(--price); white-space: nowrap; text-shadow: 0 0 14px var(--glow); }
+  .price .cur { color: var(--pink); margin-right: 1px; }
+  .per { font-size: 12px; color: var(--dim); }
+  .prices { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .box-price { font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 14px; color: var(--ink); white-space: nowrap; }
+  .box-price .cur { color: var(--pink); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two .field { min-width: 0; }
+  .edit-btn { border: 1px solid var(--sheet-line); background: rgba(233,30,122,0.08); color: var(--ink); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 700; }
+  .empty { text-align: center; color: var(--muted); padding: 50px 20px; background: var(--surface); border: 1px dashed var(--sheet-line); border-radius: 20px; margin-top: 16px; }
+
+  .fab { position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; pointer-events: none; z-index: 5; }
+  .fab button { pointer-events: auto; background: rgba(12,8,11,0.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; border: 1px solid rgba(255,95,168,0.7); border-radius: 999px; padding: 14px 28px; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 15.5px; box-shadow: 0 10px 30px rgba(233,30,122,0.35); }
+
+  /* Sheets */
+  .overlay { position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+  .overlay.open { display: flex; }
+  .sheet { background: var(--sheet-bg); color: var(--ink); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; border: 1px solid var(--sheet-line); border-bottom: 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
+  @media (min-width: 640px) { .overlay { align-items: center; padding: 20px; } .sheet { border-radius: 22px; border-bottom: 1px solid var(--sheet-line); } }
+  .sheet h2 { font-family: 'Quicksand', sans-serif; font-size: 20px; margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; }
+  .x { border: 1px solid var(--field-line); background: var(--ghost); color: var(--ink); border-radius: 50%; width: 34px; height: 34px; font-size: 14px; }
+  .field { display: block; font-size: 13.5px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
+  .field input, .field textarea { display: block; width: 100%; margin-top: 6px; border: 1px solid var(--field-line); border-radius: 14px; padding: 11px 13px; color: var(--ink); background: var(--field-bg); }
+  .field input:focus, .field textarea:focus { border-color: var(--pink); outline: none; box-shadow: 0 0 0 3px rgba(233,30,122,0.16); }
+  .field textarea { min-height: 84px; resize: vertical; }
+  .opt { font-weight: 400; color: var(--dim); }
+  .cat-picks { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .cat-picks button { border: 1px solid var(--field-line); background: var(--ghost); color: var(--muted); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; }
+  .cat-picks button.on { border-color: var(--pink); color: var(--ink); background: rgba(233,30,122,0.14); }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 6px; }
+  .thumb { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--photo-bg); border: 2px solid transparent; }
+  .thumb.cover { border-color: var(--pink); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .rm { position: absolute; top: 3px; right: 3px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(12,8,11,0.78); color: #fff; font-size: 12px; padding: 0; }
+  .thumb .mk { position: absolute; left: 3px; bottom: 3px; border: 0; border-radius: 8px; background: rgba(12,8,11,0.78); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 6px; }
+  .thumb .tag { position: absolute; left: 3px; bottom: 3px; border-radius: 8px; background: var(--pink); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 6px; }
+  .add-photo { aspect-ratio: 1; border: 1.5px dashed var(--pink-2); border-radius: 14px; display: grid; place-items: center; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--pink); cursor: pointer; padding: 6px; background: rgba(233,30,122,0.05); }
+  .add-photo input { display: none; }
+  .hint { font-size: 12.5px; color: var(--dim); margin-top: 6px; }
+  .error { color: #E5394F; font-size: 13.5px; min-height: 18px; margin: 4px 0 8px; font-weight: 600; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 999px; padding: 13px 16px; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 15.5px; flex: 1 1 140px; }
+  .btn.primary { background: linear-gradient(135deg, #FF4FA0, var(--pink-deep)); color: #fff; box-shadow: 0 6px 20px rgba(233,30,122,0.3); }
+  .btn.primary:disabled { opacity: .55; }
+  .btn.ghost { background: var(--ghost); color: var(--ink); }
+  .btn.danger { background: rgba(229,57,79,0.1); color: #D12F45; border: 1px solid rgba(229,57,79,0.3); }
+  :root[data-theme="dark"] .btn.danger { color: #FF8A98; }
+  .confirm { background: rgba(229,57,79,0.07); border: 1px solid rgba(229,57,79,0.28); border-radius: 16px; padding: 12px; margin-top: 12px; font-size: 14px; }
+
+  .viewer { position: fixed; inset: 0; background: rgba(8,5,7,0.95); display: none; z-index: 20; align-items: center; justify-content: center; flex-direction: column; padding: 16px; }
+  .viewer.open { display: flex; }
+  .viewer img { max-width: 100%; max-height: 76vh; border-radius: 16px; object-fit: contain; box-shadow: 0 0 40px rgba(255,46,147,0.25); }
+  .viewer .cap { color: #fff; margin-top: 14px; font-size: 14.5px; font-weight: 600; text-align: center; }
+  .viewer .nav { display: flex; gap: 10px; margin-top: 12px; }
+  .viewer button { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; padding: 10px 18px; font-size: 15px; font-weight: 700; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: rgba(12,8,11,0.92); border: 1px solid rgba(255,95,168,0.5); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 30; display: none; max-width: calc(100vw - 32px); text-align: center; }
+  .toast.show { display: block; }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="head-row">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">D</div>
+      <div>
+        <h1 class="store">Dayne's <em>Store</em></h1>
+        <div class="tagline">Price list <span id="sub">· loading</span></div>
+      </div>
+    </div>
+    <div class="head-btns">
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Switch to dark mode">☾</button>
+      <button class="lock-btn" id="lockBtn" onclick="toggleLock()">🔒 Edit</button>
+    </div>
+  </div>
+  <div class="tools">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="search" type="search" placeholder="Search items…" oninput="render()" aria-label="Search items" />
+    </label>
+    <select id="sort" onchange="render()" aria-label="Sort">
+      <option value="name">A–Z</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+      <option value="new">Newest first</option>
+    </select>
+  </div>
+  <div class="chips" id="chips" role="tablist" aria-label="Categories"></div>
+</header>
+
+<main>
+  <div class="status" id="status"></div>
+  <div id="grid"></div>
+</main>
+
+<div class="fab" id="fab" hidden><button onclick="openForm()">+ Add item</button></div>
+
+<!-- Unlock -->
+<div class="overlay" id="authOverlay" onclick="if (event.target === this) closeAuth()">
+  <form class="sheet" onsubmit="event.preventDefault(); submitAuth();">
+    <h2>Unlock editing <button type="button" class="x" onclick="closeAuth()" aria-label="Close">✕</button></h2>
+    <label class="field">Password<input type="password" id="authPassword" autocomplete="current-password" /></label>
+    <div class="hint">Stays unlocked on this phone for 7 days. The password is not stored.</div>
+    <div class="error" id="authError"></div>
+    <button class="btn primary" type="submit" id="authSubmit" style="width:100%">Unlock</button>
+  </form>
+</div>
+
+<!-- Add / edit item -->
+<div class="overlay" id="formOverlay" onclick="if (event.target === this) closeForm()">
+  <form class="sheet" id="itemForm" onsubmit="event.preventDefault(); saveItem();">
+    <h2><span id="formTitle">New item</span> <button type="button" class="x" onclick="closeForm()" aria-label="Close">✕</button></h2>
+    <label class="field">Item name<input id="fName" maxlength="120" required placeholder="e.g. Instant pancit canton" /></label>
+    <label class="field">Price per item (₱)<input id="fPrice" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 18" /></label>
+    <div class="two">
+      <label class="field">Price per box (₱) <span class="opt">(optional)</span><input id="fBoxPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 400" /></label>
+      <label class="field">Pieces per box <span class="opt">(optional)</span><input id="fBoxQty" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 24" /></label>
+    </div>
+    <label class="field">Category <span class="opt">(optional)</span><input id="fCat" maxlength="40" placeholder="e.g. Snacks" oninput="renderCatPicks()" autocomplete="off" />
+      <div class="cat-picks" id="catPicks"></div>
+    </label>
+    <label class="field">Description <span class="opt">(optional)</span><textarea id="fDesc" maxlength="1000" placeholder="Size, flavour, pack size…"></textarea></label>
+    <div class="field" style="margin-bottom:4px">Pictures <span class="opt">(optional, up to 10)</span>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="hint">The first picture shows on the list. Tap "Make main" on another to change it.</div>
+    </div>
+    <div class="error" id="formError"></div>
+    <div class="row">
+      <button class="btn primary" type="submit" id="saveBtn">Save</button>
+      <button class="btn danger" type="button" id="deleteBtn" onclick="askDelete()" hidden>Delete</button>
+    </div>
+    <div class="confirm" id="confirmBox" hidden>
+      Delete this item and its pictures?
+      <div class="row" style="margin-top:10px">
+        <button class="btn danger" type="button" onclick="deleteItem()">Yes, delete</button>
+        <button class="btn ghost" type="button" onclick="document.getElementById('confirmBox').hidden = true">Keep</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Picture viewer -->
+<div class="viewer" id="viewer" onclick="if (event.target === this) closeViewer()">
+  <img id="viewerImg" alt="" />
+  <div class="cap" id="viewerCap"></div>
+  <div class="nav">
+    <button id="vPrev" onclick="stepViewer(-1)">‹ Prev</button>
+    <button onclick="closeViewer()">Close</button>
+    <button id="vNext" onclick="stepViewer(1)">Next ›</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/api/pricelist/items';
+const SESSION_KEY = 'pl_admin_session';
+const OTHERS = 'Others';
+let items = [];
+let session = null;          // { token, expires }
+let editingId = null;
+let draftImages = [];        // picture URLs in the form
+let originalImages = [];
+let uploading = 0;
+let activeCat = 'All';
+let viewer = { images: [], index: 0, name: '' };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n) => Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const unlocked = () => !!(session && session.expires > Date.now());
+const catOf = (i) => (i.category || '').trim();
+
+// ---- Light / dark ----
+function isDark() { return document.documentElement.dataset.theme === 'dark'; }
+function paintThemeBtn() {
+  $('themeBtn').textContent = isDark() ? '☀' : '☾';
+  $('themeBtn').setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+}
+function toggleTheme() {
+  if (isDark()) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = 'dark';
+  try { localStorage.setItem('pl_theme', isDark() ? 'dark' : 'light'); } catch (e) {}
+  paintThemeBtn();
+}
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+
+// ---- Unlock (store password, 7-day key) ----
+function loadSession() {
+  try { const s = JSON.parse(localStorage.getItem(SESSION_KEY)); if (s && s.token && s.expires > Date.now()) session = s; else localStorage.removeItem(SESSION_KEY); } catch (e) { session = null; }
+}
+function saveSession(s) { session = s; try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {} }
+function lock() { session = null; try { localStorage.removeItem(SESSION_KEY); } catch (e) {} render(); }
+function authHeaders(extra = {}) { return session ? { ...extra, 'X-Admin-Token': session.token } : extra; }
+
+function toggleLock() {
+  if (unlocked()) { lock(); toast('Locked'); return; }
+  $('authError').textContent = ''; $('authPassword').value = '';
+  $('authOverlay').classList.add('open'); setTimeout(() => $('authPassword').focus(), 50);
+}
+function closeAuth() { $('authOverlay').classList.remove('open'); }
+async function submitAuth() {
+  const pw = $('authPassword').value;
+  if (!pw) { $('authError').textContent = 'Enter the password.'; return; }
+  $('authSubmit').disabled = true;
+  try {
+    const r = await fetch('/api/auth/check?app=inventory', { method: 'POST', headers: { 'X-Admin-Password': pw } });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.token) { saveSession({ token: j.token, expires: j.expires }); closeAuth(); render(); toast('Unlocked for 7 days'); }
+    else $('authError').textContent = r.status === 401 ? 'Wrong password.' : (j.error || 'Could not unlock. Try again.');
+  } catch (e) { $('authError').textContent = 'No connection. Try again.'; }
+  $('authSubmit').disabled = false;
+}
+async function verifySession() {
+  if (!session) return;
+  try { const r = await fetch('/api/auth/check?app=inventory', { method: 'POST', headers: authHeaders() }); if (r.status === 401) lock(); } catch (e) {}
+}
+
+// ---- Data ----
+async function fetchItems() {
+  const r = await fetch(API, { cache: 'no-store' });
+  if (!r.ok) throw new Error('load');
+  const j = await r.json();
+  return Array.isArray(j) ? j : [];
+}
+async function load() {
+  try { items = await fetchItems(); $('status').textContent = ''; }
+  catch (e) { $('status').textContent = 'Could not load the price list. Pull down to refresh.'; }
+  render();
+}
+// Apply a change to the LATEST list from the server, then save it, so two
+// people editing at once don't erase each other's items.
+async function saveChange(change) {
+  const fresh = await fetchItems();
+  const next = change(fresh);
+  const r = await fetch(API, { method: 'PUT', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(next) });
+  if (r.status === 401) { lock(); throw new Error('Your editing key expired. Unlock again.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Could not save. Try again.');
+  items = next; render();
+}
+
+// ---- Categories ----
+function categories() {
+  const map = new Map();
+  for (const i of items) { const c = catOf(i); if (!c) continue; const k = c.toLowerCase(); if (!map.has(k)) map.set(k, { name: c, n: 0 }); map.get(k).n++; }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+}
+function setCat(c) { activeCat = c; render(); }
+function renderChips() {
+  const cats = categories();
+  const others = items.filter((i) => !catOf(i)).length;
+  if (!cats.length) { $('chips').innerHTML = ''; activeCat = 'All'; return; }
+  const all = [{ name: 'All', n: items.length }, ...cats, ...(others ? [{ name: OTHERS, n: others }] : [])];
+  if (!all.some((c) => c.name.toLowerCase() === activeCat.toLowerCase())) activeCat = 'All';
+  $('chips').innerHTML = all.map((c, i) => `<button type="button" class="chip ${c.name.toLowerCase() === activeCat.toLowerCase() ? 'on' : ''}" role="tab" data-i="${i}">${esc(c.name)}<b>${c.n}</b></button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach((b) => { b.onclick = () => setCat(all[Number(b.dataset.i)].name); });
+}
+
+// ---- List ----
+function cardHtml(i) {
+  return `
+    <article class="card">
+      <button class="photo" type="button" ${i.images.length ? `onclick="openViewer('${esc(i.id)}', 0)" aria-label="View pictures of ${esc(i.name)}"` : 'tabindex="-1" aria-hidden="true"'}>
+        ${i.images.length ? `<img src="${esc(i.images[0])}" alt="${esc(i.name)}" loading="lazy" />${i.images.length > 1 ? `<span class="count">${i.images.length} photos</span>` : ''}` : '<div class="nophoto">no photo yet</div>'}
+      </button>
+      <div class="body">
+        ${catOf(i) && activeCat === 'All' && !groupedView() ? `<div class="cat">${esc(catOf(i))}</div>` : ''}
+        <div class="name">${esc(i.name)}</div>
+        ${i.description ? `<div class="desc">${esc(i.description)}</div>` : ''}
+        <div class="price-row">
+          <div class="prices">
+            <div><span class="price"><span class="cur">₱</span>${money(i.price)}</span> <span class="per">/ item</span></div>
+            ${hasBox(i) ? `<div><span class="box-price"><span class="cur">₱</span>${money(i.boxPrice)}</span> <span class="per">/ box${i.boxQty ? ` of ${esc(i.boxQty)}` : ''}</span></div>` : ''}
+          </div>
+          ${unlocked() ? `<button class="edit-btn" type="button" onclick="openForm('${esc(i.id)}')">Edit</button>` : ''}
+        </div>
+      </div>
+    </article>`;
+}
+function hasBox(i) { return typeof i.boxPrice === 'number' && Number.isFinite(i.boxPrice); }
+// Group by category when showing everything and nothing is being searched.
+function groupedView() { return activeCat === 'All' && !$('search').value.trim() && categories().length > 0; }
+function render() {
+  $('lockBtn').textContent = unlocked() ? '🔓 Lock' : '🔒 Edit';
+  $('lockBtn').classList.toggle('on', unlocked());
+  $('fab').hidden = !unlocked();
+  $('sub').textContent = '· ' + (items.length === 1 ? '1 item' : `${items.length} items`);
+  renderChips();
+  const q = $('search').value.trim().toLowerCase();
+  const sort = $('sort').value;
+  let list = items.filter((i) => !q || (i.name + ' ' + (i.description || '') + ' ' + catOf(i)).toLowerCase().includes(q));
+  if (activeCat === OTHERS) list = list.filter((i) => !catOf(i));
+  else if (activeCat !== 'All') list = list.filter((i) => catOf(i).toLowerCase() === activeCat.toLowerCase());
+  list.sort((a, b) => sort === 'low' ? a.price - b.price || a.name.localeCompare(b.name)
+    : sort === 'high' ? b.price - a.price || a.name.localeCompare(b.name)
+    : sort === 'new' ? (b.createdAt || 0) - (a.createdAt || 0)
+    : a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  if (!items.length) { $('grid').innerHTML = `<div class="empty">No items yet.${unlocked() ? ' Tap <b>+ Add item</b> to add the first one.' : ''}</div>`; return; }
+  if (!list.length) { $('grid').innerHTML = `<div class="empty">No items match${q ? ` “${esc(q)}”` : ''}.</div>`; return; }
+  if (groupedView()) {
+    const groups = [...categories().map((c) => ({ name: c.name, list: list.filter((i) => catOf(i).toLowerCase() === c.name.toLowerCase()) })),
+      { name: OTHERS, list: list.filter((i) => !catOf(i)) }].filter((g) => g.list.length);
+    $('grid').innerHTML = groups.map((g) => `<div class="section-title">${esc(g.name)} <small>${g.list.length}</small></div><div class="grid">${g.list.map(cardHtml).join('')}</div>`).join('');
+  } else {
+    $('grid').innerHTML = `<div class="grid">${list.map(cardHtml).join('')}</div>`;
+  }
+}
+
+// ---- Picture viewer ----
+function openViewer(id, index) {
+  const it = items.find((x) => x.id === id); if (!it) return;
+  viewer = { images: it.images, index, name: it.name }; showViewer(); $('viewer').classList.add('open');
+}
+function showViewer() {
+  $('viewerImg').src = viewer.images[viewer.index]; $('viewerImg').alt = viewer.name;
+  $('viewerCap').textContent = viewer.images.length > 1 ? `${viewer.name} · ${viewer.index + 1} of ${viewer.images.length}` : viewer.name;
+  $('vPrev').hidden = $('vNext').hidden = viewer.images.length < 2;
+}
+function stepViewer(d) { viewer.index = (viewer.index + d + viewer.images.length) % viewer.images.length; showViewer(); }
+function closeViewer() { $('viewer').classList.remove('open'); }
+document.addEventListener('keydown', (e) => {
+  if (!$('viewer').classList.contains('open')) return;
+  if (e.key === 'ArrowLeft') stepViewer(-1); else if (e.key === 'ArrowRight') stepViewer(1); else if (e.key === 'Escape') closeViewer();
+});
+
+// ---- Add / edit form ----
+function renderCatPicks() {
+  const typed = $('fCat').value.trim().toLowerCase();
+  $('catPicks').innerHTML = categories().map((c) => `<button type="button" class="${c.name.toLowerCase() === typed ? 'on' : ''}" data-c="${esc(c.name)}">${esc(c.name)}</button>`).join('');
+  $('catPicks').querySelectorAll('button').forEach((b) => { b.onclick = () => { $('fCat').value = $('fCat').value.trim().toLowerCase() === b.dataset.c.toLowerCase() ? '' : b.dataset.c; renderCatPicks(); }; });
+}
+function openForm(id) {
+  if (!unlocked()) return toggleLock();
+  editingId = id || null;
+  const it = id ? items.find((x) => x.id === id) : null;
+  $('formTitle').textContent = it ? 'Edit item' : 'New item';
+  $('fName').value = it ? it.name : '';
+  $('fDesc').value = it ? it.description || '' : '';
+  $('fPrice').value = it ? it.price : '';
+  $('fBoxPrice').value = it && hasBox(it) ? it.boxPrice : '';
+  $('fBoxQty').value = it && hasBox(it) && it.boxQty ? it.boxQty : '';
+  // New items start in the category being viewed.
+  $('fCat').value = it ? catOf(it) : (activeCat !== 'All' && activeCat !== OTHERS ? activeCat : '');
+  draftImages = it ? [...it.images] : [];
+  originalImages = [...draftImages];
+  $('deleteBtn').hidden = !it; $('confirmBox').hidden = true; $('formError').textContent = '';
+  renderCatPicks(); renderThumbs(); $('formOverlay').classList.add('open');
+}
+function closeForm() {
+  // Pictures uploaded in this form but not saved are removed again.
+  deleteImages(draftImages.filter((u) => !originalImages.includes(u)));
+  $('formOverlay').classList.remove('open'); editingId = null; draftImages = [];
+}
+function renderThumbs() {
+  $('thumbs').innerHTML = draftImages.map((u, i) => `
+    <div class="thumb ${i === 0 ? 'cover' : ''}">
+      <img src="${esc(u)}" alt="" />
+      <button type="button" class="rm" onclick="removeDraftImage(${i})" aria-label="Remove picture">✕</button>
+      ${i === 0 ? '<span class="tag">Main</span>' : `<button type="button" class="mk" onclick="makeCover(${i})">Make main</button>`}
+    </div>`).join('') +
+    (draftImages.length < 10 ? `<label class="add-photo">${uploading ? 'Uploading…' : '＋ Add<br>pictures'}<input type="file" accept="image/*" multiple onchange="addPictures(this)" /></label>` : '');
+  $('saveBtn').disabled = uploading > 0;
+}
+function removeDraftImage(i) { draftImages.splice(i, 1); renderThumbs(); }
+function makeCover(i) { draftImages.unshift(draftImages.splice(i, 1)[0]); renderThumbs(); }
+
+// Shrink a photo to at most 1600px and JPEG before upload (faster on mobile data).
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      const max = 1600, s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file is not a picture we can read.')); };
+    img.src = url;
+  });
+}
+async function addPictures(input) {
+  const files = Array.from(input.files || []).slice(0, 10 - draftImages.length);
+  input.value = '';
+  $('formError').textContent = '';
+  for (const f of files) {
+    uploading++; renderThumbs();
+    try {
+      const data = await shrink(f);
+      const r = await fetch('/api/pricelist/upload-image', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ imageBase64: data }) });
+      if (r.status === 401) { lock(); throw new Error('Your editing key expired. Unlock again.'); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error(j.error || 'Upload failed. Try again.');
+      if (draftImages.length < 10) draftImages.push(j.url);
+    } catch (e) { $('formError').textContent = e.message; }
+    uploading--; renderThumbs();
+  }
+}
+function deleteImages(urls) {
+  for (const u of urls) fetch(u, { method: 'DELETE', headers: authHeaders() }).catch(() => {});
+}
+
+async function saveItem() {
+  const name = $('fName').value.trim(), description = $('fDesc').value.trim(), price = Number($('fPrice').value);
+  // Reuse the existing spelling of a category ("snacks" -> "Snacks").
+  let category = $('fCat').value.trim().replace(/\s+/g, ' ');
+  const known = categories().find((c) => c.name.toLowerCase() === category.toLowerCase());
+  if (known) category = known.name;
+  if (!name) { $('formError').textContent = 'Enter the item name.'; return; }
+  if ($('fPrice').value === '' || !Number.isFinite(price) || price < 0) { $('formError').textContent = 'Enter a price of 0 or more.'; return; }
+  const boxText = $('fBoxPrice').value.trim(), qtyText = $('fBoxQty').value.trim();
+  const boxPrice = boxText === '' ? null : Number(boxText), boxQty = qtyText === '' ? null : Number(qtyText);
+  if (boxPrice !== null && (!Number.isFinite(boxPrice) || boxPrice < 0)) { $('formError').textContent = 'Enter a box price of 0 or more, or leave it empty.'; return; }
+  if (boxQty !== null && (!Number.isInteger(boxQty) || boxQty < 1)) { $('formError').textContent = 'Pieces per box must be a whole number (1 or more).'; return; }
+  if (boxPrice === null && boxQty !== null) { $('formError').textContent = 'Add the price per box too, or clear pieces per box.'; return; }
+  if (uploading) { $('formError').textContent = 'Wait for the pictures to finish uploading.'; return; }
+  $('saveBtn').disabled = true; $('formError').textContent = '';
+  const id = editingId || uid(), now = Date.now(), images = [...draftImages];
+  const removed = originalImages.filter((u) => !images.includes(u));
+  try {
+    await saveChange((list) => {
+      const old = list.find((x) => x.id === id);
+      const item = { id, name, description, category, price: Math.round(price * 100) / 100,
+        boxPrice: boxPrice === null ? null : Math.round(boxPrice * 100) / 100, boxQty: boxPrice === null ? null : boxQty, images, createdAt: old ? old.createdAt : now, updatedAt: now };
+      return old ? list.map((x) => (x.id === id ? item : x)) : [...list, item];
+    });
+    originalImages = images; // saved: nothing to clean up on close
+    deleteImages(removed);
+    const wasEdit = !!editingId;
+    closeForm(); toast(wasEdit ? 'Saved' : 'Item added');
+  } catch (e) { $('formError').textContent = e.message || 'Could not save. Try again.'; }
+  $('saveBtn').disabled = false;
+}
+function askDelete() { $('confirmBox').hidden = false; }
+async function deleteItem() {
+  const id = editingId; if (!id) return;
+  try {
+    await saveChange((list) => list.filter((x) => x.id !== id));
+    const gone = [...new Set([...originalImages, ...draftImages])];
+    originalImages = draftImages = [];
+    deleteImages(gone);
+    closeForm(); toast('Item deleted');
+  } catch (e) { $('formError').textContent = e.message || 'Could not delete. Try again.'; }
+}
+
+loadSession();
+paintThemeBtn();
+render();
+load();
+verifySession().then(render);
+</script>
+</body>
+</html>

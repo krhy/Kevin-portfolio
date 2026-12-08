@@ -6,3 +6,5 @@ inventory-api.js
 .dev.vars
 pickleball-backups.js
 tests
+pricelist-api.js
+images.js

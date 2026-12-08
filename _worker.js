@@ -1,4 +1,6 @@
 import { handleInventoryApi } from "./inventory-api.js";
+import { handlePricelistApi } from "./pricelist-api.js";
+import { detectImageType } from "./images.js";
 import { handleAuthApi, requireAdmin, isAdmin, isSameOrigin, readBodyLimited, json } from "./auth.js";
 import {
   BACKUP_ID_RE, saveBackup, listBackups, getBackupText, runDailyBackup,
@@ -11,17 +13,6 @@ const PICKLEBALL_KV_KEY = "pickleball:entries";
 // snapshots, so it is many times larger than the entries alone.
 const MAX_LEDGER_BYTES = 24 * 1024 * 1024; // 24 MiB
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;  // 8 MB per receipt image
-
-// Identify the real image type from the file's first bytes,
-// instead of trusting what the uploader claims.
-function detectImageType(bytes) {
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { type: "image/jpeg", ext: "jpg" };
-  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { type: "image/png", ext: "png" };
-  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return { type: "image/gif", ext: "gif" };
-  if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
-      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return { type: "image/webp", ext: "webp" };
-  return null;
-}
 
 async function handlePickleballApi(request, env) {
   const url = new URL(request.url);
@@ -248,6 +239,11 @@ export default {
 
     if (url.pathname.startsWith("/api/inventory/")) {
       const apiResponse = await handleInventoryApi(request, env);
+      if (apiResponse) return apiResponse;
+    }
+
+    if (url.pathname.startsWith("/api/pricelist/")) {
+      const apiResponse = await handlePricelistApi(request, env);
       if (apiResponse) return apiResponse;
     }
 

@@ -1,0 +1,160 @@
+// Price list (kevinrhys.com/pricelist, Dayne's Store): a public list of items
+// with an optional description and category, a price per item, an optional
+// price per box and pictures.
+//
+// - Anyone can view it.
+// - Editing uses the Inventory password (or the 7-day key it gives out).
+// - Items are stored in the Inventory KV under their own key, so the
+//   Inventory app's data is never touched.
+// - Pictures are stored in R2 under "pricelist/". The image route below only
+//   serves that folder, so it can never be used to read other files.
+
+import { json, requireAdmin, isSameOrigin, readBodyLimited } from "./auth.js";
+import { detectImageType } from "./images.js";
+
+export const PRICELIST_KV_KEY = "pricelist:items";
+export const IMAGE_PREFIX = "pricelist/";
+const MAX_LIST_BYTES = 2 * 1024 * 1024; // 2 MB of text is thousands of items
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB per picture
+export const LIMITS = { items: 2000, name: 120, description: 1000, category: 40, images: 10, price: 100000000, boxQty: 100000 };
+const IMAGE_NAME_RE = /^[A-Za-z0-9-]{1,80}\.(jpg|png|gif|webp)$/;
+const IMAGE_URL_RE = /^\/api\/pricelist\/images\/[A-Za-z0-9-]{1,80}\.(jpg|png|gif|webp)$/;
+
+// Check and clean a list sent by the editor. Returns { items } or { error }.
+export function validateItems(list) {
+  if (!Array.isArray(list)) return { error: "The price list must be a list of items" };
+  if (list.length > LIMITS.items) return { error: `Too many items (max ${LIMITS.items})` };
+  const ids = new Set();
+  const items = [];
+  for (const raw of list) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "Invalid item" };
+    const id = String(raw.id || "");
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || ids.has(id)) return { error: "Invalid or repeated item id" };
+    ids.add(id);
+    const name = String(raw.name || "").trim();
+    if (!name || name.length > LIMITS.name) return { error: `Each item needs a name (up to ${LIMITS.name} characters)` };
+    const description = String(raw.description || "").trim();
+    if (description.length > LIMITS.description) return { error: `Description too long (max ${LIMITS.description} characters)` };
+    const category = String(raw.category || "").trim().replace(/\s+/g, " ");
+    if (category.length > LIMITS.category) return { error: `Category too long (max ${LIMITS.category} characters)` };
+    const price = Number(raw.price);
+    if (!Number.isFinite(price) || price < 0 || price > LIMITS.price) return { error: `Invalid price for "${name}"` };
+    // Price per box is optional; pieces per box only goes with a box price.
+    let boxPrice = null;
+    let boxQty = null;
+    if (raw.boxPrice !== null && raw.boxPrice !== undefined && raw.boxPrice !== "") {
+      boxPrice = Number(raw.boxPrice);
+      if (!Number.isFinite(boxPrice) || boxPrice < 0 || boxPrice > LIMITS.price) return { error: `Invalid box price for "${name}"` };
+      boxPrice = Math.round(boxPrice * 100) / 100;
+      if (raw.boxQty !== null && raw.boxQty !== undefined && raw.boxQty !== "") {
+        boxQty = Number(raw.boxQty);
+        if (!Number.isInteger(boxQty) || boxQty < 1 || boxQty > LIMITS.boxQty) return { error: `Invalid pieces per box for "${name}"` };
+      }
+    }
+    const images = Array.isArray(raw.images) ? raw.images.map(String) : [];
+    if (images.length > LIMITS.images) return { error: `Up to ${LIMITS.images} pictures per item` };
+    if (!images.every((u) => IMAGE_URL_RE.test(u))) return { error: "Invalid picture" };
+    items.push({
+      id, name, description, category,
+      price: Math.round(price * 100) / 100,
+      boxPrice,
+      boxQty,
+      images,
+      createdAt: Number(raw.createdAt) || Date.now(),
+      updatedAt: Number(raw.updatedAt) || Date.now(),
+    });
+  }
+  return { items };
+}
+
+export async function handlePricelistApi(request, env) {
+  const url = new URL(request.url);
+
+  // List: public read, Inventory password to save.
+  if (url.pathname === "/api/pricelist/items") {
+    if (request.method === "GET" || request.method === "HEAD") {
+      const data = await env.INVENTORY_KV.get(PRICELIST_KV_KEY);
+      return new Response(data || "[]", {
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+      });
+    }
+    if (request.method === "PUT") {
+      if (!isSameOrigin(request)) return json({ error: "Forbidden" }, 403);
+      const denied = await requireAdmin(request, env, "inventory");
+      if (denied) return denied;
+      const { text, error } = await readBodyLimited(request, MAX_LIST_BYTES);
+      if (error) return error;
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        return json({ error: "Invalid JSON" }, 400);
+      }
+      const { items, error: bad } = validateItems(parsed);
+      if (bad) return json({ error: bad }, 400);
+      await env.INVENTORY_KV.put(PRICELIST_KV_KEY, JSON.stringify(items));
+      return json({ ok: true, count: items.length });
+    }
+    return json({ error: "Method not allowed" }, 405);
+  }
+
+  // Upload a picture (Inventory password).
+  if (url.pathname === "/api/pricelist/upload-image") {
+    if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+    if (!isSameOrigin(request)) return json({ error: "Forbidden" }, 403);
+    const denied = await requireAdmin(request, env, "inventory");
+    if (denied) return denied;
+    const { text, error } = await readBodyLimited(request, Math.ceil(MAX_IMAGE_BYTES * 1.4) + 1024);
+    if (error) return error;
+    let buffer;
+    try {
+      const { imageBase64 } = JSON.parse(text);
+      const base64Data = String(imageBase64 || "").replace(/^data:image\/[\w.+-]+;base64,/, "");
+      buffer = Uint8Array.from(atob(base64Data), (c) => c.charCodeAt(0));
+    } catch {
+      return json({ error: "Invalid image data" }, 400);
+    }
+    if (buffer.length === 0 || buffer.length > MAX_IMAGE_BYTES) return json({ error: "Image is empty or too large" }, 413);
+    const kind = detectImageType(buffer);
+    if (!kind) return json({ error: "Only JPEG, PNG, GIF or WebP images are allowed" }, 415);
+    const name = `${Date.now()}-${crypto.randomUUID()}.${kind.ext}`;
+    await env.MY_BUCKET.put(IMAGE_PREFIX + name, buffer, { httpMetadata: { contentType: kind.type } });
+    return json({ url: `/api/pricelist/images/${name}` });
+  }
+
+  // Show a picture (public) / delete one that no item uses (Inventory password).
+  if (url.pathname.startsWith("/api/pricelist/images/")) {
+    let name;
+    try {
+      name = decodeURIComponent(url.pathname.slice("/api/pricelist/images/".length));
+    } catch {
+      return new Response("Image not found", { status: 404 });
+    }
+    if (!IMAGE_NAME_RE.test(name)) return new Response("Image not found", { status: 404 });
+
+    if (request.method === "DELETE") {
+      if (!isSameOrigin(request)) return json({ error: "Forbidden" }, 403);
+      const denied = await requireAdmin(request, env, "inventory");
+      if (denied) return denied;
+      const current = (await env.INVENTORY_KV.get(PRICELIST_KV_KEY)) || "";
+      if (current.includes("/api/pricelist/images/" + name)) return json({ error: "Image is still in use" }, 409);
+      await env.MY_BUCKET.delete(IMAGE_PREFIX + name);
+      return json({ ok: true });
+    }
+    if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "Method not allowed" }, 405);
+
+    const object = await env.MY_BUCKET.get(IMAGE_PREFIX + name);
+    if (!object) return new Response("Image not found", { status: 404 });
+    const headers = new Headers();
+    object.writeHttpMetadata(headers);
+    const ct = headers.get("Content-Type") || "";
+    if (!/^image\/(jpeg|png|gif|webp)$/.test(ct)) headers.set("Content-Type", "application/octet-stream");
+    headers.set("etag", object.httpEtag);
+    headers.set("Cache-Control", "public, max-age=31536000, immutable"); // names are never reused
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("Content-Security-Policy", "default-src 'none'; sandbox");
+    return new Response(object.body, { headers });
+  }
+
+  return null; // not a price list route
+}
