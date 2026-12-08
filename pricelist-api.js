@@ -1,6 +1,6 @@
 // Price list (kevinrhys.com/pricelist, Dayne's Store): a public list of items
-// with an optional description and category, a price per item, an optional
-// price per box and pictures.
+// with an optional description and category, retail and wholesale prices
+// (per item and per box) and pictures.
 //
 // - Anyone can view it.
 // - Editing uses the Inventory password (or the 7-day key it gives out).
@@ -19,6 +19,15 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB per picture
 export const LIMITS = { items: 2000, name: 120, description: 1000, category: 40, images: 10, price: 100000000, boxQty: 100000 };
 const IMAGE_NAME_RE = /^[A-Za-z0-9-]{1,80}\.(jpg|png|gif|webp)$/;
 const IMAGE_URL_RE = /^\/api\/pricelist\/images\/[A-Za-z0-9-]{1,80}\.(jpg|png|gif|webp)$/;
+
+const isEmpty = (v) => v === null || v === undefined || v === "";
+// An optional price: null when empty, undefined when invalid, else rounded to centavos.
+function optionalPrice(v) {
+  if (isEmpty(v)) return null;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0 || n > LIMITS.price) return undefined;
+  return Math.round(n * 100) / 100;
+}
 
 // Check and clean a list sent by the editor. Returns { items } or { error }.
 export function validateItems(list) {
@@ -39,17 +48,20 @@ export function validateItems(list) {
     if (category.length > LIMITS.category) return { error: `Category too long (max ${LIMITS.category} characters)` };
     const price = Number(raw.price);
     if (!Number.isFinite(price) || price < 0 || price > LIMITS.price) return { error: `Invalid price for "${name}"` };
-    // Price per box is optional; pieces per box only goes with a box price.
-    let boxPrice = null;
+    // "price" is the retail price per item (required). The form also requires
+    // the wholesale price per item; it may be empty here only so that items
+    // saved before wholesale prices existed still save. Both box prices are
+    // optional, and pieces per box only goes with a box price.
+    const boxPrice = optionalPrice(raw.boxPrice);
+    const wholesalePrice = optionalPrice(raw.wholesalePrice);
+    const wholesaleBoxPrice = optionalPrice(raw.wholesaleBoxPrice);
+    if (boxPrice === undefined) return { error: `Invalid retail box price for "${name}"` };
+    if (wholesalePrice === undefined) return { error: `Invalid wholesale price for "${name}"` };
+    if (wholesaleBoxPrice === undefined) return { error: `Invalid wholesale box price for "${name}"` };
     let boxQty = null;
-    if (raw.boxPrice !== null && raw.boxPrice !== undefined && raw.boxPrice !== "") {
-      boxPrice = Number(raw.boxPrice);
-      if (!Number.isFinite(boxPrice) || boxPrice < 0 || boxPrice > LIMITS.price) return { error: `Invalid box price for "${name}"` };
-      boxPrice = Math.round(boxPrice * 100) / 100;
-      if (raw.boxQty !== null && raw.boxQty !== undefined && raw.boxQty !== "") {
-        boxQty = Number(raw.boxQty);
-        if (!Number.isInteger(boxQty) || boxQty < 1 || boxQty > LIMITS.boxQty) return { error: `Invalid pieces per box for "${name}"` };
-      }
+    if ((boxPrice !== null || wholesaleBoxPrice !== null) && !isEmpty(raw.boxQty)) {
+      boxQty = Number(raw.boxQty);
+      if (!Number.isInteger(boxQty) || boxQty < 1 || boxQty > LIMITS.boxQty) return { error: `Invalid pieces per box for "${name}"` };
     }
     const images = Array.isArray(raw.images) ? raw.images.map(String) : [];
     if (images.length > LIMITS.images) return { error: `Up to ${LIMITS.images} pictures per item` };
@@ -58,6 +70,8 @@ export function validateItems(list) {
       id, name, description, category,
       price: Math.round(price * 100) / 100,
       boxPrice,
+      wholesalePrice,
+      wholesaleBoxPrice,
       boxQty,
       images,
       createdAt: Number(raw.createdAt) || Date.now(),

@@ -107,8 +107,18 @@
   .price .cur { color: var(--pink); margin-right: 1px; }
   .per { font-size: 12px; color: var(--dim); }
   .prices { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .box-price { font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 14px; color: var(--ink); white-space: nowrap; }
-  .box-price .cur { color: var(--pink); }
+  .tiers { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; font-family: 'Quicksand', sans-serif; }
+  .tier + .tier { border-top: 1px dashed var(--sheet-line); padding-top: 6px; }
+  .tier-label { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pink); font-weight: 700; }
+  .tier-vals { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+  .tier-vals span { white-space: nowrap; font-weight: 700; font-size: 15px; color: var(--price); }
+  .tier-vals span .cur { color: var(--pink); }
+  .tier-vals small { font-size: 11.5px; font-weight: 500; color: var(--dim); margin-left: 2px; }
+  .tier.retail .tier-vals span:first-child { font-size: 18px; }
+  .box-note { font-size: 11.5px; color: var(--dim); }
+  .price-group { border: 1px solid var(--sheet-line); border-radius: 16px; padding: 12px 12px 0; margin-bottom: 12px; }
+  .pg-title { font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 14px; color: var(--ink); margin-bottom: 8px; }
+  .pg-title .opt { font-weight: 500; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .two .field { min-width: 0; }
   .edit-btn { border: 1px solid var(--sheet-line); background: rgba(233,30,122,0.08); color: var(--ink); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 700; }
@@ -217,11 +227,21 @@
   <form class="sheet" id="itemForm" onsubmit="event.preventDefault(); saveItem();">
     <h2><span id="formTitle">New item</span> <button type="button" class="x" onclick="closeForm()" aria-label="Close">✕</button></h2>
     <label class="field">Item name<input id="fName" maxlength="120" required placeholder="e.g. Instant pancit canton" /></label>
-    <label class="field">Price per item (₱)<input id="fPrice" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 18" /></label>
-    <div class="two">
-      <label class="field">Price per box (₱) <span class="opt">(optional)</span><input id="fBoxPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 400" /></label>
-      <label class="field">Pieces per box <span class="opt">(optional)</span><input id="fBoxQty" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 24" /></label>
+    <div class="price-group">
+      <div class="pg-title">Retail price</div>
+      <div class="two">
+        <label class="field">Per item (₱)<input id="fPrice" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 38" /></label>
+        <label class="field">Per box (₱) <span class="opt">(optional)</span><input id="fBoxPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 440" /></label>
+      </div>
     </div>
+    <div class="price-group">
+      <div class="pg-title">Wholesale price</div>
+      <div class="two">
+        <label class="field">Per item (₱)<input id="fWPrice" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 34" /></label>
+        <label class="field">Per box (₱) <span class="opt">(optional)</span><input id="fWBoxPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 400" /></label>
+      </div>
+    </div>
+    <label class="field">Pieces per box <span class="opt">(optional)</span><input id="fBoxQty" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 12" /></label>
     <label class="field">Category <span class="opt">(optional)</span><input id="fCat" maxlength="40" placeholder="e.g. Snacks" oninput="renderCatPicks()" autocomplete="off" />
       <div class="cat-picks" id="catPicks"></div>
     </label>
@@ -376,16 +396,27 @@ function cardHtml(i) {
         <div class="name">${esc(i.name)}</div>
         ${i.description ? `<div class="desc">${esc(i.description)}</div>` : ''}
         <div class="price-row">
-          <div class="prices">
-            <div><span class="price"><span class="cur">₱</span>${money(i.price)}</span> <span class="per">/ item</span></div>
-            ${hasBox(i) ? `<div><span class="box-price"><span class="cur">₱</span>${money(i.boxPrice)}</span> <span class="per">/ box${i.boxQty ? ` of ${esc(i.boxQty)}` : ''}</span></div>` : ''}
-          </div>
+          ${pricesHtml(i)}
           ${unlocked() ? `<button class="edit-btn" type="button" onclick="openForm('${esc(i.id)}')">Edit</button>` : ''}
         </div>
       </div>
     </article>`;
 }
-function hasBox(i) { return typeof i.boxPrice === 'number' && Number.isFinite(i.boxPrice); }
+const has = (v) => typeof v === 'number' && Number.isFinite(v);
+function hasBox(i) { return has(i.boxPrice) || has(i.wholesaleBoxPrice); }
+// Retail and Wholesale lines. Items saved before wholesale prices existed
+// may have retail per item only: then show one big price.
+function pricesHtml(i) {
+  const wholesale = has(i.wholesalePrice) || has(i.wholesaleBoxPrice), box = hasBox(i);
+  if (!wholesale && !box) return `<div class="prices"><div><span class="price"><span class="cur">₱</span>${money(i.price)}</span> <span class="per">/ item</span></div></div>`;
+  const val = (v, per) => has(v) ? `<span><span class="cur">₱</span>${money(v)}<small>/ ${per}</small></span>` : '';
+  const tier = (label, cls, item, boxV) => `<div class="tier ${cls}"><div class="tier-label">${label}</div><div class="tier-vals">${val(item, 'item')}${val(boxV, 'box')}</div></div>`;
+  return `<div class="tiers">
+    ${tier('Retail', 'retail', i.price, i.boxPrice)}
+    ${wholesale ? tier('Wholesale', 'wholesale', i.wholesalePrice, i.wholesaleBoxPrice) : ''}
+    ${box && i.boxQty ? `<div class="box-note">1 box = ${esc(i.boxQty)} pcs</div>` : ''}
+  </div>`;
+}
 // Group by category when showing everything and nothing is being searched.
 function groupedView() { return activeCat === 'All' && !$('search').value.trim() && categories().length > 0; }
 function render() {
@@ -445,7 +476,9 @@ function openForm(id) {
   $('fName').value = it ? it.name : '';
   $('fDesc').value = it ? it.description || '' : '';
   $('fPrice').value = it ? it.price : '';
-  $('fBoxPrice').value = it && hasBox(it) ? it.boxPrice : '';
+  $('fBoxPrice').value = it && has(it.boxPrice) ? it.boxPrice : '';
+  $('fWPrice').value = it && has(it.wholesalePrice) ? it.wholesalePrice : '';
+  $('fWBoxPrice').value = it && has(it.wholesaleBoxPrice) ? it.wholesaleBoxPrice : '';
   $('fBoxQty').value = it && hasBox(it) && it.boxQty ? it.boxQty : '';
   // New items start in the category being viewed.
   $('fCat').value = it ? catOf(it) : (activeCat !== 'All' && activeCat !== OTHERS ? activeCat : '');
@@ -514,12 +547,17 @@ async function saveItem() {
   const known = categories().find((c) => c.name.toLowerCase() === category.toLowerCase());
   if (known) category = known.name;
   if (!name) { $('formError').textContent = 'Enter the item name.'; return; }
-  if ($('fPrice').value === '' || !Number.isFinite(price) || price < 0) { $('formError').textContent = 'Enter a price of 0 or more.'; return; }
-  const boxText = $('fBoxPrice').value.trim(), qtyText = $('fBoxQty').value.trim();
-  const boxPrice = boxText === '' ? null : Number(boxText), boxQty = qtyText === '' ? null : Number(qtyText);
-  if (boxPrice !== null && (!Number.isFinite(boxPrice) || boxPrice < 0)) { $('formError').textContent = 'Enter a box price of 0 or more, or leave it empty.'; return; }
+  if ($('fPrice').value === '' || !Number.isFinite(price) || price < 0) { $('formError').textContent = 'Enter the retail price per item (0 or more).'; return; }
+  // Optional prices: null when empty, NaN when not a valid amount.
+  const opt = (elId) => { const t = $(elId).value.trim(); if (t === '') return null; const n = Number(t); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN; };
+  const boxPrice = opt('fBoxPrice'), wholesalePrice = opt('fWPrice'), wholesaleBoxPrice = opt('fWBoxPrice');
+  if (Number.isNaN(boxPrice)) { $('formError').textContent = 'Enter a retail box price of 0 or more, or leave it empty.'; return; }
+  if (wholesalePrice === null || Number.isNaN(wholesalePrice)) { $('formError').textContent = 'Enter the wholesale price per item (0 or more).'; return; }
+  if (Number.isNaN(wholesaleBoxPrice)) { $('formError').textContent = 'Enter a wholesale box price of 0 or more, or leave it empty.'; return; }
+  const qtyText = $('fBoxQty').value.trim(), boxQty = qtyText === '' ? null : Number(qtyText);
   if (boxQty !== null && (!Number.isInteger(boxQty) || boxQty < 1)) { $('formError').textContent = 'Pieces per box must be a whole number (1 or more).'; return; }
-  if (boxPrice === null && boxQty !== null) { $('formError').textContent = 'Add the price per box too, or clear pieces per box.'; return; }
+  const anyBox = boxPrice !== null || wholesaleBoxPrice !== null;
+  if (!anyBox && boxQty !== null) { $('formError').textContent = 'Add a price per box too, or clear pieces per box.'; return; }
   if (uploading) { $('formError').textContent = 'Wait for the pictures to finish uploading.'; return; }
   $('saveBtn').disabled = true; $('formError').textContent = '';
   const id = editingId || uid(), now = Date.now(), images = [...draftImages];
@@ -528,7 +566,7 @@ async function saveItem() {
     await saveChange((list) => {
       const old = list.find((x) => x.id === id);
       const item = { id, name, description, category, price: Math.round(price * 100) / 100,
-        boxPrice: boxPrice === null ? null : Math.round(boxPrice * 100) / 100, boxQty: boxPrice === null ? null : boxQty, images, createdAt: old ? old.createdAt : now, updatedAt: now };
+        boxPrice, wholesalePrice, wholesaleBoxPrice, boxQty: anyBox ? boxQty : null, images, createdAt: old ? old.createdAt : now, updatedAt: now };
       return old ? list.map((x) => (x.id === id ? item : x)) : [...list, item];
     });
     originalImages = images; // saved: nothing to clean up on close

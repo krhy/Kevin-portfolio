@@ -91,8 +91,43 @@ test("validation: price per box is optional", () => {
   assert.equal(validateItems([item({ boxQty: 24 })]).items[0].boxQty, null, "pieces without a box price are dropped");
   assert.match(validateItems([item({ boxPrice: -1 })]).error, /box price/);
   assert.match(validateItems([item({ boxPrice: "abc" })]).error, /box price/);
+  assert.equal(validateItems([item({ wholesaleBoxPrice: 380, boxQty: 12 })]).items[0].boxQty, 12, "pieces go with a wholesale box price too");
   assert.match(validateItems([item({ boxPrice: 400, boxQty: 2.5 })]).error, /pieces/);
   assert.match(validateItems([item({ boxPrice: 400, boxQty: 0 })]).error, /pieces/);
+});
+
+test("validation: wholesale prices (empty allowed for items saved before they existed)", () => {
+  const plain = validateItems([item()]).items[0];
+  assert.equal(plain.wholesalePrice, null);
+  assert.equal(plain.wholesaleBoxPrice, null);
+  const w = validateItems([item({ wholesalePrice: "34.499", wholesaleBoxPrice: 400 })]).items[0];
+  assert.equal(w.wholesalePrice, 34.5);
+  assert.equal(w.wholesaleBoxPrice, 400);
+  assert.equal(validateItems([item({ wholesalePrice: "" })]).items[0].wholesalePrice, null, "empty means none");
+  assert.equal(validateItems([item({ wholesalePrice: 0 })]).items[0].wholesalePrice, 0, "zero is allowed");
+  assert.match(validateItems([item({ wholesalePrice: -1 })]).error, /wholesale price/);
+  assert.match(validateItems([item({ wholesalePrice: "abc" })]).error, /wholesale price/);
+  assert.match(validateItems([item({ wholesaleBoxPrice: -1 })]).error, /wholesale box price/);
+  assert.match(validateItems([item({ wholesaleBoxPrice: 1e9 })]).error, /wholesale box price/);
+});
+
+test("old items saved before wholesale prices still load and save", async () => {
+  const env = mockEnv();
+  const old = { id: "o1", name: "Old", description: "", category: "", price: 10, boxPrice: 90, boxQty: 10, images: [], createdAt: 1, updatedAt: 1 };
+  await env.INVENTORY_KV.put(PRICELIST_KV_KEY, JSON.stringify([old]));
+  const [got] = await (await call(env, "/api/pricelist/items")).json();
+  assert.equal(got.price, 10);
+  assert.equal((await save(env, [got])).status, 200);
+  const [saved] = JSON.parse(env.INVENTORY_KV.store.get(PRICELIST_KV_KEY));
+  assert.equal(saved.boxPrice, 90);
+  assert.equal(saved.wholesalePrice, null);
+});
+
+test("wholesale prices are saved and shown to everyone", async () => {
+  const env = mockEnv();
+  assert.equal((await save(env, [item({ price: 38, boxPrice: 440, wholesalePrice: 34, wholesaleBoxPrice: 400, boxQty: 12 })])).status, 200);
+  const [saved] = await (await call(env, "/api/pricelist/items")).json();
+  assert.deepEqual([saved.price, saved.boxPrice, saved.wholesalePrice, saved.wholesaleBoxPrice, saved.boxQty], [38, 440, 34, 400, 12]);
 });
 
 test("box price is saved and shown to everyone", async () => {
