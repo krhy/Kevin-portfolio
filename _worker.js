@@ -1,5 +1,6 @@
 import { handleInventoryApi } from "./inventory-api.js";
-import { handlePricelistApi } from "./pricelist-api.js";
+import { handlePricelistApi, PRICELIST_KV_KEY } from "./pricelist-api.js";
+import { runDailyPricelistBackup } from "./pricelist-backups.js";
 import { detectImageType } from "./images.js";
 import { handleAuthApi, requireAdmin, isAdmin, isSameOrigin, readBodyLimited, json } from "./auth.js";
 import {
@@ -222,6 +223,8 @@ export default {
   // Daily backup + cleanup (schedule is in wrangler.jsonc "triggers").
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runDailyBackup(env, PICKLEBALL_KV_KEY));
+    // Run separately so a problem in one never stops the other.
+    ctx.waitUntil(runDailyPricelistBackup(env, PRICELIST_KV_KEY));
   },
 
   async fetch(request, env) {

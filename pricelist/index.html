@@ -73,6 +73,10 @@
   .search svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); z-index: 1; pointer-events: none; }
   .tools select { border: 1px solid var(--header-line); background: var(--header-field); color: var(--header-ink); border-radius: 999px; padding: 11px 12px; }
   .tools select option { color: #111; }
+  .view-toggle { display: inline-flex; border: 1px solid var(--header-line); background: var(--header-field); border-radius: 999px; padding: 3px; gap: 2px; }
+  .view-toggle button { border: 0; background: transparent; color: var(--header-muted); border-radius: 999px; padding: 7px 12px; display: inline-flex; align-items: center; gap: 6px; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 13.5px; }
+  .view-toggle button[aria-pressed="true"] { background: var(--pink); color: #fff; box-shadow: 0 0 14px rgba(233,30,122,0.45); }
+  .view-toggle svg { width: 16px; height: 16px; }
   .chips { margin-top: 12px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
   .chips:empty { display: none; }
   .chips::-webkit-scrollbar { display: none; }
@@ -158,6 +162,16 @@
   .btn.primary { background: linear-gradient(135deg, #FF4FA0, var(--pink-deep)); color: #fff; box-shadow: 0 6px 20px rgba(233,30,122,0.3); }
   .btn.primary:disabled { opacity: .55; }
   .btn.ghost { background: var(--ghost); color: var(--ink); }
+  .admin-tools { display: flex; justify-content: center; margin: 28px 0 90px; }
+  .admin-tools button { border: 1px dashed var(--sheet-line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 10px 18px; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 14px; }
+  .bk-list { display: flex; flex-direction: column; gap: 8px; }
+  .bk { border: 1px solid var(--sheet-line); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+  .bk .when { font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 14.5px; }
+  .bk .meta { font-size: 12.5px; color: var(--dim); }
+  .bk .grow { flex: 1; min-width: 0; }
+  .bk button { border: 1px solid var(--sheet-line); background: rgba(233,30,122,0.08); color: var(--ink); border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700; }
+  .bk-confirm { border: 1px solid var(--pink); background: rgba(233,30,122,0.06); border-radius: 14px; padding: 12px; font-size: 14px; line-height: 1.45; }
+  .bk-confirm ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
   .btn.danger { background: rgba(229,57,79,0.1); color: #D12F45; border: 1px solid rgba(229,57,79,0.3); }
   :root[data-theme="dark"] .btn.danger { color: #FF8A98; }
   .confirm { background: rgba(229,57,79,0.07); border: 1px solid rgba(229,57,79,0.28); border-radius: 16px; padding: 12px; margin-top: 12px; font-size: 14px; }
@@ -171,6 +185,25 @@
 
   .toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: rgba(12,8,11,0.92); border: 1px solid rgba(255,95,168,0.5); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 30; display: none; max-width: calc(100vw - 32px); text-align: center; }
   .toast.show { display: block; }
+  /* List view: one row per item, picture on the left. */
+  #grid.listview .grid { grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 760px) { #grid.listview .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  #grid.listview .card { flex-direction: row; align-items: flex-start; border-radius: 18px; }
+  #grid.listview .card::before { left: 0; right: auto; top: 14px; bottom: 14px; width: 3px; height: auto; background: linear-gradient(180deg, transparent, var(--card-top), transparent); }
+  #grid.listview .card:hover { transform: none; }
+  #grid.listview .photo { flex: 0 0 96px; width: 96px; height: 96px; aspect-ratio: auto; margin: 10px 0 10px 12px; border-radius: 14px; overflow: hidden; }
+  #grid.listview .photo .count { right: 4px; bottom: 4px; font-size: 10px; padding: 2px 7px; }
+  #grid.listview .nophoto { font-size: 15px; text-align: center; line-height: 1.1; padding: 4px; }
+  #grid.listview .body { padding: 10px 12px 12px; gap: 3px; min-width: 0; }
+  #grid.listview .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; font-size: 13px; }
+  #grid.listview .price-row { padding-top: 6px; align-items: flex-end; }
+  #grid.listview .tiers { gap: 4px; width: auto; flex: 1 1 auto; }
+  #grid.listview .tier { display: flex; align-items: baseline; gap: 8px; }
+  #grid.listview .tier + .tier { padding-top: 4px; }
+  #grid.listview .tier-label { flex: 0 0 82px; }
+  #grid.listview .tier-vals span { font-size: 14.5px; }
+  #grid.listview .tier.retail .tier-vals span:first-child { font-size: 16px; }
+  @media (max-width: 360px) { #grid.listview .photo { flex-basis: 76px; width: 76px; height: 76px; margin-left: 10px; } #grid.listview .tier { display: block; } }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
 </style>
 </head>
@@ -200,13 +233,18 @@
       <option value="high">Price: high to low</option>
       <option value="new">Newest first</option>
     </select>
+    <div class="view-toggle" role="group" aria-label="How to show items">
+      <button type="button" id="viewList" aria-pressed="true" onclick="setView('list')" title="List"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1.5" width="4" height="4" rx="1"/><rect x="7" y="2.5" width="8" height="2" rx="1"/><rect x="1" y="6" width="4" height="4" rx="1"/><rect x="7" y="7" width="8" height="2" rx="1"/><rect x="1" y="10.5" width="4" height="4" rx="1"/><rect x="7" y="11.5" width="8" height="2" rx="1"/></svg>List</button>
+      <button type="button" id="viewTiles" aria-pressed="false" onclick="setView('tiles')" title="Tiles"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>Tiles</button>
+    </div>
   </div>
   <div class="chips" id="chips" role="tablist" aria-label="Categories"></div>
 </header>
 
 <main>
   <div class="status" id="status"></div>
-  <div id="grid"></div>
+  <div id="grid" class="listview"></div>
+  <div class="admin-tools" id="adminTools" hidden><button type="button" onclick="openBackups()">🕘 Backups &amp; restore</button></div>
 </main>
 
 <div class="fab" id="fab" hidden><button onclick="openForm()">+ Add item</button></div>
@@ -256,13 +294,25 @@
       <button class="btn danger" type="button" id="deleteBtn" onclick="askDelete()" hidden>Delete</button>
     </div>
     <div class="confirm" id="confirmBox" hidden>
-      Delete this item and its pictures?
+      Delete this item? (You can bring it back from Backups.)
       <div class="row" style="margin-top:10px">
         <button class="btn danger" type="button" onclick="deleteItem()">Yes, delete</button>
         <button class="btn ghost" type="button" onclick="document.getElementById('confirmBox').hidden = true">Keep</button>
       </div>
     </div>
   </form>
+</div>
+
+<!-- Backups -->
+<div class="overlay" id="bkOverlay" onclick="if (event.target === this) closeBackups()">
+  <div class="sheet">
+    <h2>Backups <button type="button" class="x" onclick="closeBackups()" aria-label="Close">✕</button></h2>
+    <div class="hint" style="margin:0 0 12px">A copy of the list is saved before every change and once a day. Copies are kept for 90 days, then one a month for a year.</div>
+    <div id="bkConfirm"></div>
+    <div class="bk-list" id="bkList"></div>
+    <div class="error" id="bkError"></div>
+    <button class="btn ghost" type="button" id="bkMore" onclick="loadBackups(true)" hidden style="width:100%;margin-top:6px">Show older</button>
+  </div>
 </div>
 
 <!-- Picture viewer -->
@@ -308,6 +358,15 @@ function toggleTheme() {
   if (isDark()) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = 'dark';
   try { localStorage.setItem('pl_theme', isDark() ? 'dark' : 'light'); } catch (e) {}
   paintThemeBtn();
+}
+
+// ---- List / tiles (List by default; the choice is remembered on this phone) ----
+let view = 'list';
+try { if (localStorage.getItem('pl_view') === 'tiles') view = 'tiles'; } catch (e) {}
+function setView(v) {
+  view = v === 'list' ? 'list' : 'tiles';
+  try { localStorage.setItem('pl_view', view); } catch (e) {}
+  render();
 }
 
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
@@ -423,6 +482,10 @@ function render() {
   $('lockBtn').textContent = unlocked() ? '🔓 Lock' : '🔒 Edit';
   $('lockBtn').classList.toggle('on', unlocked());
   $('fab').hidden = !unlocked();
+  $('grid').classList.toggle('listview', view === 'list');
+  $('viewTiles').setAttribute('aria-pressed', String(view === 'tiles'));
+  $('viewList').setAttribute('aria-pressed', String(view === 'list'));
+  $('adminTools').hidden = !unlocked();
   $('sub').textContent = '· ' + (items.length === 1 ? '1 item' : `${items.length} items`);
   renderChips();
   const q = $('search').value.trim().toLowerCase();
@@ -561,7 +624,6 @@ async function saveItem() {
   if (uploading) { $('formError').textContent = 'Wait for the pictures to finish uploading.'; return; }
   $('saveBtn').disabled = true; $('formError').textContent = '';
   const id = editingId || uid(), now = Date.now(), images = [...draftImages];
-  const removed = originalImages.filter((u) => !images.includes(u));
   try {
     await saveChange((list) => {
       const old = list.find((x) => x.id === id);
@@ -570,7 +632,8 @@ async function saveItem() {
       return old ? list.map((x) => (x.id === id ? item : x)) : [...list, item];
     });
     originalImages = images; // saved: nothing to clean up on close
-    deleteImages(removed);
+    // Pictures taken off the item are kept for backups; the server removes
+    // them once no backup uses them.
     const wasEdit = !!editingId;
     closeForm(); toast(wasEdit ? 'Saved' : 'Item added');
   } catch (e) { $('formError').textContent = e.message || 'Could not save. Try again.'; }
@@ -581,11 +644,75 @@ async function deleteItem() {
   const id = editingId; if (!id) return;
   try {
     await saveChange((list) => list.filter((x) => x.id !== id));
-    const gone = [...new Set([...originalImages, ...draftImages])];
+    // Saved pictures are kept for backups; only never-saved uploads go now.
+    deleteImages(draftImages.filter((u) => !originalImages.includes(u)));
     originalImages = draftImages = [];
-    deleteImages(gone);
     closeForm(); toast('Item deleted');
   } catch (e) { $('formError').textContent = e.message || 'Could not delete. Try again.'; }
+}
+
+// ---- Backups ----
+const BK_REASON = { 'before-save': 'Before a change', 'daily': 'Daily copy', 'before-restore': 'Before a restore' };
+let bkCursor = null, bkItems = [];
+function fmtWhen(t) {
+  return new Date(t).toLocaleString('en-PH', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function openBackups() {
+  if (!unlocked()) return toggleLock();
+  $('bkConfirm').innerHTML = ''; $('bkError').textContent = '';
+  $('bkOverlay').classList.add('open');
+  loadBackups(false);
+}
+function closeBackups() { $('bkOverlay').classList.remove('open'); }
+async function loadBackups(more) {
+  if (!more) { bkItems = []; bkCursor = null; $('bkList').innerHTML = '<div class="hint">Loading…</div>'; }
+  try {
+    const r = await fetch('/api/pricelist/backups' + (more && bkCursor ? '?cursor=' + encodeURIComponent(bkCursor) : ''), { headers: authHeaders(), cache: 'no-store' });
+    if (r.status === 401) { lock(); closeBackups(); toast('Your editing key expired. Unlock again.'); return; }
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'load');
+    bkItems = bkItems.concat(j.items || []); bkCursor = j.cursor || null;
+    renderBackups();
+  } catch (e) { $('bkError').textContent = 'Could not load backups. Try again.'; if (!more) $('bkList').innerHTML = ''; }
+}
+function renderBackups() {
+  $('bkList').innerHTML = bkItems.length ? bkItems.map((b, n) => `
+    <div class="bk">
+      <div class="grow"><div class="when">${esc(fmtWhen(b.savedAt))}</div><div class="meta">${esc(BK_REASON[b.reason] || 'Copy')} · ${b.items === 1 ? '1 item' : esc(b.items) + ' items'}</div></div>
+      <button type="button" data-n="${n}">Restore</button>
+    </div>`).join('') : '<div class="hint">No backups yet. One is saved the next time the list changes.</div>';
+  $('bkList').querySelectorAll('button[data-n]').forEach((btn) => { btn.onclick = () => askRestore(bkItems[Number(btn.dataset.n)]); });
+  $('bkMore').hidden = !bkCursor;
+}
+async function askRestore(b) {
+  $('bkError').textContent = '';
+  try {
+    const r = await fetch('/api/pricelist/backups/' + encodeURIComponent(b.id), { headers: authHeaders(), cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    const list = await r.json();
+    const names = list.slice(0, 8).map((i) => `<li>${esc(i.name)}</li>`).join('') + (list.length > 8 ? `<li>and ${list.length - 8} more</li>` : '');
+    $('bkConfirm').innerHTML = `<div class="bk-confirm">
+      Replace the current list (${items.length} ${items.length === 1 ? 'item' : 'items'}) with the copy from <b>${esc(fmtWhen(b.savedAt))}</b> (${list.length} ${list.length === 1 ? 'item' : 'items'})?
+      ${names ? `<ul>${names}</ul>` : ''}
+      <div class="hint">The current list is saved first, so you can undo this.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" type="button" id="bkYes">Yes, restore</button>
+        <button class="btn ghost" type="button" onclick="document.getElementById('bkConfirm').innerHTML = ''">Cancel</button>
+      </div></div>`;
+    $('bkYes').onclick = () => doRestore(b);
+    $('bkOverlay').querySelector('.sheet').scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) { $('bkError').textContent = 'Could not open that backup. Try again.'; }
+}
+async function doRestore(b) {
+  $('bkYes').disabled = true;
+  try {
+    const r = await fetch('/api/pricelist/backups/' + encodeURIComponent(b.id) + '/restore', { method: 'POST', headers: authHeaders() });
+    if (r.status === 401) { lock(); closeBackups(); toast('Your editing key expired. Unlock again.'); return; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Could not restore. Try again.');
+    closeBackups(); await load();
+    toast('Restored. To undo, restore "Before a restore".');
+  } catch (e) { $('bkError').textContent = e.message || 'Could not restore. Try again.'; if ($('bkYes')) $('bkYes').disabled = false; }
 }
 
 loadSession();

@@ -8,9 +8,14 @@
 //   Inventory app's data is never touched.
 // - Pictures are stored in R2 under "pricelist/". The image route below only
 //   serves that folder, so it can never be used to read other files.
+// - Every save keeps a copy of the previous list, and copies can be restored
+//   (see pricelist-backups.js).
 
 import { json, requireAdmin, isSameOrigin, readBodyLimited } from "./auth.js";
 import { detectImageType } from "./images.js";
+import {
+  BACKUP_ID_RE, savePricelistBackup, listPricelistBackups, getPricelistBackupText, usedByBackupSince, imageTime,
+} from "./pricelist-backups.js";
 
 export const PRICELIST_KV_KEY = "pricelist:items";
 export const IMAGE_PREFIX = "pricelist/";
@@ -18,6 +23,10 @@ const MAX_LIST_BYTES = 2 * 1024 * 1024; // 2 MB of text is thousands of items
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB per picture
 export const LIMITS = { items: 2000, name: 120, description: 1000, category: 40, images: 10, price: 100000000, boxQty: 100000 };
 const IMAGE_NAME_RE = /^[A-Za-z0-9-]{1,80}\.(jpg|png|gif|webp)$/;
+// A picture can be deleted straight away only within a day of its upload
+// (a picture added to the form but never saved). Older pictures are cleaned
+// up by the daily run once no backup uses them.
+const DELETE_WINDOW_MS = 24 * 60 * 60 * 1000;
 const IMAGE_URL_RE = /^\/api\/pricelist\/images\/[A-Za-z0-9-]{1,80}\.(jpg|png|gif|webp)$/;
 
 const isEmpty = (v) => v === null || v === undefined || v === "";
@@ -106,7 +115,18 @@ export async function handlePricelistApi(request, env) {
       }
       const { items, error: bad } = validateItems(parsed);
       if (bad) return json({ error: bad }, 400);
-      await env.INVENTORY_KV.put(PRICELIST_KV_KEY, JSON.stringify(items));
+      const toSave = JSON.stringify(items);
+      // Keep a copy of the previous list first. A failed copy must not stop
+      // the store from saving, so it is logged instead.
+      const current = await env.INVENTORY_KV.get(PRICELIST_KV_KEY);
+      if (current && current !== toSave) {
+        try {
+          await savePricelistBackup(env, current, "before-save");
+        } catch (err) {
+          console.error("Price list backup before save failed:", err);
+        }
+      }
+      await env.INVENTORY_KV.put(PRICELIST_KV_KEY, toSave);
       return json({ ok: true, count: items.length });
     }
     return json({ error: "Method not allowed" }, 405);
@@ -152,6 +172,11 @@ export async function handlePricelistApi(request, env) {
       if (denied) return denied;
       const current = (await env.INVENTORY_KV.get(PRICELIST_KV_KEY)) || "";
       if (current.includes("/api/pricelist/images/" + name)) return json({ error: "Image is still in use" }, 409);
+      // Only a recent upload that was never kept can go now; anything else
+      // may be needed to restore a backup and is cleaned up daily instead.
+      const uploadedAt = imageTime(name);
+      if (uploadedAt === null || Date.now() - uploadedAt > DELETE_WINDOW_MS) return json({ error: "Image is kept for backups" }, 409);
+      if (await usedByBackupSince(env, name, uploadedAt)) return json({ error: "Image is kept for backups" }, 409);
       await env.MY_BUCKET.delete(IMAGE_PREFIX + name);
       return json({ ok: true });
     }
@@ -170,5 +195,55 @@ export async function handlePricelistApi(request, env) {
     return new Response(object.body, { headers });
   }
 
+  // Backups (Inventory password): list, preview, restore.
+  if (url.pathname === "/api/pricelist/backups" || url.pathname.startsWith("/api/pricelist/backups/")) {
+    return handleBackups(request, env, url);
+  }
+
   return null; // not a price list route
+}
+
+async function handleBackups(request, env, url) {
+  const denied = await requireAdmin(request, env, "inventory");
+  if (denied) return denied;
+  const rest = url.pathname.slice("/api/pricelist/backups".length).replace(/^\//, "");
+
+  // GET /api/pricelist/backups?cursor=...  -> newest first
+  if (rest === "") {
+    if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+    return json(await listPricelistBackups(env, { cursor: url.searchParams.get("cursor") || undefined, limit: 30 }));
+  }
+
+  const [id, action, extra] = rest.split("/");
+  if (!BACKUP_ID_RE.test(id || "") || extra !== undefined) return json({ error: "Backup not found" }, 404);
+
+  // GET /api/pricelist/backups/<id>  -> the saved list, for preview
+  if (!action && request.method === "GET") {
+    const text = await getPricelistBackupText(env, id);
+    if (text === null) return json({ error: "Backup not found" }, 404);
+    return new Response(text, { headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+  }
+
+  // POST /api/pricelist/backups/<id>/restore
+  if (action === "restore" && request.method === "POST") {
+    if (!isSameOrigin(request)) return json({ error: "Forbidden" }, 403);
+    const text = await getPricelistBackupText(env, id);
+    if (text === null) return json({ error: "Backup not found" }, 404);
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return json({ error: "Backup is damaged" }, 422);
+    }
+    const { items, error: bad } = validateItems(parsed);
+    if (bad) return json({ error: "Backup is damaged" }, 422);
+    // Copy what is there now first, so the restore can be undone. Unlike a
+    // normal save, a restore is refused if this copy cannot be made.
+    const current = await env.INVENTORY_KV.get(PRICELIST_KV_KEY);
+    const undoBackupId = current ? await savePricelistBackup(env, current, "before-restore") : null;
+    await env.INVENTORY_KV.put(PRICELIST_KV_KEY, JSON.stringify(items));
+    return json({ ok: true, count: items.length, undoBackupId });
+  }
+
+  return json({ error: "Method not allowed" }, 405);
 }

@@ -191,7 +191,7 @@ test("picture route only serves the price list folder", async () => {
   }
 });
 
-test("picture delete: password needed, and refused while an item still uses it", async () => {
+test("picture delete: password needed, and refused while an item or a backup uses it", async () => {
   const env = mockEnv();
   const { url } = await (await upload(env)).json();
   await save(env, [item({ images: [url] })]);
@@ -199,8 +199,7 @@ test("picture delete: password needed, and refused while an item still uses it",
   assert.equal((await call(env, url, { method: "DELETE", password: PB_PW })).status, 401);
   assert.equal((await call(env, url, { method: "DELETE", password: INV_PW })).status, 409, "still in use");
   await save(env, [item({ images: [] })]);
-  assert.equal((await call(env, url, { method: "DELETE", password: INV_PW })).status, 200);
-  assert.equal((await call(env, url)).status, 404);
+  assert.equal((await call(env, url, { method: "DELETE", password: INV_PW })).status, 409, "kept for the backup made by the save");
 });
 
 test("pickleball pictures and price list pictures stay separate", async () => {
