@@ -301,7 +301,12 @@
     transition: transform 0.15s, opacity 0.2s;
   }
   .status-badge:hover { transform: scale(1.06); opacity: 0.88; }
-  .status-done, .status-paid {
+  .status-done {
+    background: rgba(22, 163, 74, 0.12);
+    color: #15803D;
+    border: 1px solid rgba(22, 163, 74, 0.35);
+  }
+  .status-paid {
     background: rgba(250, 5, 92, 0.10);
     color: #C70047;
     border: 1px solid rgba(250, 5, 92, 0.35);
@@ -440,7 +445,8 @@
   .tour-bubble, .tour-arrow { background: #111; }
   .tour-bubble { box-shadow: 0 10px 28px rgba(0,0,0,0.35), 0 0 0 1px rgba(250,5,92,0.7); }
   .tour-actions .tour-go { background: #FDD300; color: #111; }
-  .status-done, .status-paid { background: rgba(250,5,92,0.10); color: #C70047; border-color: rgba(250,5,92,0.35); }
+  .status-done { background: rgba(22,163,74,0.12); color: #15803D; border-color: rgba(22,163,74,0.35); }
+  .status-paid { background: rgba(250,5,92,0.10); color: #C70047; border-color: rgba(250,5,92,0.35); }
   .date-pill:hover { background: rgba(250,5,92,0.10); }
 </style>
 </head>

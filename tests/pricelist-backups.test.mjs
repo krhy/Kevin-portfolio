@@ -63,8 +63,11 @@ test("restore brings back the old list and can be undone", async () => {
   assert.equal(count, 2);
   assert.deepEqual(stored(env).map((x) => x.name), ["Soap", "Shampoo"]);
   const list = (await backups(env)).items;
-  assert.equal(list[0].reason, "before-restore", "newest copy is the one made before restoring");
-  assert.equal(list[0].id, undoBackupId);
+  // Both copies are made in the same millisecond here, so look the undo copy up by id, not position.
+  const undo = list.find((b) => b.id === undoBackupId);
+  assert.ok(undo, "the undo copy is listed");
+  assert.equal(undo.reason, "before-restore", "a copy is made before restoring");
+  assert.equal(undo.items, 1);
   assert.equal((await restore(env, undoBackupId)).status, 200, "undo the restore");
   assert.deepEqual(stored(env).map((x) => x.name), ["Soap"]);
 });
